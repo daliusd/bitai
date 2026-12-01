@@ -32,7 +32,8 @@ export type Exercise =
   | { id: string; kind: 'fill'; label: string; intro: string; items: FillItem[] }
   | { id: string; kind: 'order'; label: string; intro: string }
   | { id: string; kind: 'map'; label: string }
-  | { id: string; kind: 'alphabet'; label: string };
+  | { id: string; kind: 'alphabet'; label: string }
+  | { id: string; kind: 'writing'; label: string };
 
 export interface Theme {
   id: string;

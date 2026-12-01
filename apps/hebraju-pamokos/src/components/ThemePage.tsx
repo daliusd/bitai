@@ -8,11 +8,14 @@ import { Match } from './Match';
 import { Order } from './Order';
 import { Quiz } from './Quiz';
 import { SettingsPanel } from './SettingsPanel';
+import { Writing } from './Writing';
 
 function ExerciseView({ theme, exercise }: { theme: Theme; exercise: Exercise }) {
   switch (exercise.kind) {
     case 'alphabet':
       return <Alphabet />;
+    case 'writing':
+      return <Writing />;
     case 'cards':
       return <Flashcards themeId={theme.id} words={theme.words} />;
     case 'quiz':
@@ -69,7 +72,7 @@ export function ThemePage({ theme, exerciseId }: { theme: Theme; exerciseId?: st
               ))}
             </nav>
           )}
-          <SettingsPanel showNikud={exercise.kind !== 'alphabet'} />
+          {exercise.kind !== 'writing' && <SettingsPanel showNikud={exercise.kind !== 'alphabet'} />}
           <ExerciseView key={`${theme.id}/${exercise.id}`} theme={theme} exercise={exercise} />
         </section>
       </main>

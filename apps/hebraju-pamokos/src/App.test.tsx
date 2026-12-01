@@ -191,3 +191,24 @@ describe('theme exercises', () => {
     expect(label.closest('g')).toHaveClass('is-found');
   });
 });
+
+describe('handwriting', () => {
+  it('shows the stroke order of a letter and switches letters', async () => {
+    go('#/abecele/rasymas');
+    render(<App random={() => 0} />);
+    expect(screen.getByRole('link', { name: 'Kaip rašyti ranka' })).toHaveAttribute('aria-current', 'page');
+    expect(screen.queryByText('Raidžių stilius')).not.toBeInTheDocument();
+    expect(screen.getByRole('img', { name: 'Alef: 2 brūkšniai' })).toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole('button', { name: 'Reš' }));
+    expect(screen.getByRole('button', { name: 'Reš' })).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByRole('img', { name: 'Reš: vienas brūkšnys' })).toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole('button', { name: 'Kita raidė' }));
+    expect(screen.getByRole('heading', { level: 3, name: /Šin/ })).toBeInTheDocument();
+    await userEvent.keyboard('{ArrowRight}');
+    expect(screen.getByRole('heading', { level: 3, name: /Reš/ })).toBeInTheDocument();
+    await userEvent.keyboard('{ArrowLeft}{ArrowLeft}');
+    expect(screen.getByRole('heading', { level: 3, name: /Tav/ })).toBeInTheDocument();
+  });
+});

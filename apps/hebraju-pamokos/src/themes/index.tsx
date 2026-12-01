@@ -33,10 +33,13 @@ export const abecele: Theme = {
   id: 'abecele',
   title: 'Abėcėlė',
   he: 'הָאָלֶף־בֵּית',
-  summary: 'Raidės, balsės (nikudas) ir skiemenys su lietuviška transkripcija.',
+  summary: 'Raidės, balsės (nikudas) ir skiemenys su lietuviška transkripcija. Kaip raides rašyti ranka.',
   Theory: AlphabetTheory,
   words: [],
-  exercises: [{ id: 'korteles', kind: 'alphabet', label: 'Kortelės' }],
+  exercises: [
+    { id: 'korteles', kind: 'alphabet', label: 'Kortelės' },
+    { id: 'rasymas', kind: 'writing', label: 'Kaip rašyti ranka' },
+  ],
 };
 
 export const THEMES: Theme[] = [abecele, ivardziai, klausimai, sakiniai, kur, isKur, dienos, miestai];

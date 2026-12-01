@@ -1,0 +1,138 @@
+import { describe, expect, it } from 'vitest';
+import { CARDS, cardsFor } from '../themes/abecele-cards';
+import { grade, isLearned, pickNext, weightOf } from './practice';
+import { sample, shuffle, stripNikud } from './hebrew';
+import { findHebrewVoice } from './speech';
+import { readStored } from './storage';
+import { fromPrefix } from '../themes/is-kur';
+import { THEMES } from '../themes';
+
+function byId(id: string) {
+  const card = CARDS.find((c) => c.id === id)!;
+  // Compare marks in canonical order: the source writes dagesh/shin dot before the vowel.
+  return { ...card, hebrew: card.hebrew.normalize('NFC') };
+}
+
+describe('cards', () => {
+  it('has unique ids', () => {
+    expect(new Set(CARDS.map((c) => c.id)).size).toBe(CARDS.length);
+  });
+
+  it('covers 22 letters plus dagesh, shin/sin and final variants', () => {
+    expect(cardsFor(['raides'])).toHaveLength(31);
+  });
+
+  it('distinguishes letters by their dots', () => {
+    expect(byId('r-bet')).toMatchObject({ hebrew: 'בּ'.normalize('NFC'), sound: 'b' });
+    expect(byId('r-vet')).toMatchObject({ hebrew: 'ב'.normalize('NFC'), sound: 'v' });
+    expect(byId('r-shin')).toMatchObject({ hebrew: 'שׁ'.normalize('NFC'), sound: 'š' });
+    expect(byId('r-sin')).toMatchObject({ hebrew: 'שׂ'.normalize('NFC'), sound: 's' });
+    expect(byId('r-tsadi').sound).toBe('c');
+    expect(byId('r-alef').sound).toBe('');
+  });
+
+  it('builds syllables from a consonant and a vowel', () => {
+    expect(byId('s-bet-qamats')).toMatchObject({ hebrew: 'בָּ'.normalize('NFC'), sound: 'ba', name: 'Bet + Kamac' });
+    expect(byId('s-shin-hiriq')).toMatchObject({ hebrew: 'שִׁ'.normalize('NFC'), sound: 'ši' });
+    expect(byId('s-lamed-holam-male')).toMatchObject({ hebrew: 'לוֹ'.normalize('NFC'), sound: 'lo' });
+    expect(byId('s-mem-shuruq')).toMatchObject({ hebrew: 'מוּ'.normalize('NFC'), sound: 'mu' });
+    // Silent letters read as their vowel alone.
+    expect(byId('s-alef-patah').sound).toBe('a');
+    expect(byId('s-ayin-tsere').sound).toBe('e');
+  });
+
+  it('gives final letters no syllables', () => {
+    expect(CARDS.some((c) => c.id.startsWith('s-mem-sofit'))).toBe(false);
+  });
+});
+
+describe('practice', () => {
+  it('halves the weight of known cards and doubles unknown ones', () => {
+    let w = grade({}, 'a', true);
+    expect(weightOf(w, 'a')).toBe(0.5);
+    w = grade(w, 'a', true);
+    expect(isLearned(w, 'a')).toBe(true);
+    w = grade(w, 'a', false);
+    expect(weightOf(w, 'a')).toBe(2);
+    expect(isLearned(w, 'a')).toBe(false);
+  });
+
+  it('picks by weight and never repeats the current card', () => {
+    const ids = ['a', 'b', 'c'];
+    const weights = { a: 1, b: 1, c: 8 };
+    expect(pickNext(ids, weights, null, () => 0)).toBe('a');
+    expect(pickNext(ids, weights, null, () => 0.5)).toBe('c');
+    expect(pickNext(ids, weights, 'a', () => 0)).toBe('b');
+    expect(pickNext(['a'], {}, 'a', () => 0.3)).toBe('a');
+    expect(pickNext([], {}, null)).toBeNull();
+  });
+});
+
+describe('hebrew', () => {
+  it('strips nikud but keeps letters, maqaf and geresh', () => {
+    expect(stripNikud('אֲנִי')).toBe('אני');
+    expect(stripNikud('שַׁבָּת')).toBe('שבת');
+    expect(stripNikud('תֵּל־אָבִיב')).toBe('תל־אביב');
+    expect(stripNikud('ג׳וֹן')).toBe('ג׳ון');
+  });
+
+  it('writes a doubled yod where everyday spelling has one', () => {
+    expect(stripNikud('הוּא תַּיָּר, הִיא תַּיֶּרֶת.')).toBe('הוא תייר, היא תיירת.');
+  });
+
+  it('shuffles without losing items and samples without the excluded one', () => {
+    expect(shuffle([1, 2, 3, 4], () => 0.5).sort()).toEqual([1, 2, 3, 4]);
+    const s = sample([1, 2, 3, 4], 2, () => 0, 1);
+    expect(s).toHaveLength(2);
+    expect(s).not.toContain(1);
+  });
+});
+
+describe('from-prefix', () => {
+  it('uses מֵ before guttural letters and מִ otherwise', () => {
+    expect(fromPrefix('אַנְגְלִיָּה')).toBe('מֵ');
+    expect(fromPrefix('חֵיפָה')).toBe('מֵ');
+    expect(fromPrefix('רוּסְיָה')).toBe('מֵ');
+    expect(fromPrefix('עִירָאק')).toBe('מֵ');
+    expect(fromPrefix('הוֹלַנְד')).toBe('מֵ');
+    expect(fromPrefix('קָנָדָה')).toBe('מִ');
+    expect(fromPrefix('יִשְׂרָאֵל')).toBe('מִ');
+  });
+});
+
+describe('themes', () => {
+  it('have unique ids, and every fill answer is among its options', () => {
+    expect(new Set(THEMES.map((t) => t.id)).size).toBe(THEMES.length);
+    for (const t of THEMES) {
+      expect(new Set(t.words.map((w) => w.id)).size).toBe(t.words.length);
+      expect(new Set(t.exercises.map((e) => e.id)).size).toBe(t.exercises.length);
+      for (const e of t.exercises) {
+        if (e.kind !== 'fill') continue;
+        for (const item of e.items) {
+          expect(item.options).toContain(item.answer);
+          expect(`${item.prompt ?? ''}${item.text}`.split('___')).toHaveLength(2);
+        }
+      }
+      // Quizzes and pairs need enough words for distractors.
+      if (t.exercises.some((e) => e.kind === 'quiz' || e.kind === 'match')) expect(t.words.length).toBeGreaterThanOrEqual(4);
+    }
+  });
+});
+
+describe('speech', () => {
+  it('prefers an on-device Hebrew voice and accepts the legacy "iw" code', () => {
+    const v = (lang: string, localService: boolean) => ({ lang, localService }) as SpeechSynthesisVoice;
+    expect(findHebrewVoice([v('en-US', true), v('he-IL', false), v('he-IL', true)])).toEqual(v('he-IL', true));
+    expect(findHebrewVoice([v('iw_IL', false)])).toEqual(v('iw_IL', false));
+    expect(findHebrewVoice([v('en-US', true)])).toBeNull();
+  });
+});
+
+describe('storage', () => {
+  it('reads progress saved by the old alphabet page', () => {
+    localStorage.setItem('hebraju-abecele.weights', JSON.stringify({ 'r-alef': 0.25 }));
+    expect(readStored('weights.abecele', {}, 'weights')).toEqual({ 'r-alef': 0.25 });
+    localStorage.setItem('hebraju-pamokos.weights.abecele', JSON.stringify({ 'r-bet': 2 }));
+    expect(readStored('weights.abecele', {}, 'weights')).toEqual({ 'r-bet': 2 });
+  });
+});

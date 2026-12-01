@@ -1,12 +1,10 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { CARDS, DECKS, cardsFor, type Card, type DeckId } from './lib/cards';
-import { grade, isLearned, pickNext, type Weights } from './lib/practice';
-import { usePersistentState } from './lib/storage';
-import { ALL_STYLES, STYLES, isStyleList, type StyleId } from './lib/styles';
-
-interface Props {
-  random?: () => number;
-}
+import { CARDS, DECKS, cardsFor, type Card, type DeckId } from '../themes/abecele-cards';
+import { grade, isLearned, pickNext, type Weights } from '../lib/practice';
+import { useSettings } from '../lib/settings';
+import { usePersistentState } from '../lib/storage';
+import { STYLES } from '../lib/styles';
+import { SpeakButton } from './Hebrew';
 
 const ALL_DECKS: DeckId[] = DECKS.map((d) => d.id);
 
@@ -14,12 +12,12 @@ function isDeckList(v: unknown): v is DeckId[] {
   return Array.isArray(v) && v.every((d) => ALL_DECKS.includes(d));
 }
 
-export default function App({ random = Math.random }: Props) {
-  const [storedDecks, setDecks] = usePersistentState<DeckId[]>('decks', ['raides']);
+/** The alphabet flashcards: letters, vowel points and syllables. */
+export function Alphabet() {
+  const { styles, random } = useSettings();
+  const [storedDecks, setDecks] = usePersistentState<DeckId[]>('abecele.decks', ['raides'], 'decks');
   const decks: DeckId[] = isDeckList(storedDecks) ? storedDecks : ['raides'];
-  const [storedStyles, setStyles] = usePersistentState<StyleId[]>('styles', ['knyginis']);
-  const styles: StyleId[] = isStyleList(storedStyles) ? storedStyles : ['knyginis'];
-  const [weights, setWeights] = usePersistentState<Weights>('weights', {});
+  const [weights, setWeights] = usePersistentState<Weights>('weights.abecele', {}, 'weights');
   const [session, setSession] = useState({ known: 0, unknown: 0 });
 
   const decksKey = decks.join(',');
@@ -59,7 +57,7 @@ export default function App({ random = Math.random }: Props) {
     function onKey(e: KeyboardEvent) {
       if (e.altKey || e.ctrlKey || e.metaKey) return;
       const el = e.target as HTMLElement | null;
-      const interactive = el?.closest('button, input, a, select, textarea');
+      const interactive = el?.closest('button, input, a, select, textarea, [role="tab"]');
       if ((e.key === ' ' || e.key === 'Enter') && !interactive) {
         e.preventDefault();
         setFlipped((f) => !f);
@@ -78,14 +76,6 @@ export default function App({ random = Math.random }: Props) {
     setDecks(next);
   }
 
-  function toggleStyle(id: StyleId) {
-    if (styles.includes(id)) {
-      if (styles.length > 1) setStyles(styles.filter((s) => s !== id));
-    } else {
-      setStyles(ALL_STYLES.filter((s) => s === id || styles.includes(s)));
-    }
-  }
-
   function resetProgress() {
     setWeights({});
     setSession({ known: 0, unknown: 0 });
@@ -95,19 +85,7 @@ export default function App({ random = Math.random }: Props) {
   const anyProgress = CARDS.some((c) => weights[c.id] !== undefined);
 
   return (
-    <div className="page">
-      <header className="masthead">
-        <p className="crumbs">
-          <a href="/">bitai</a> / hebrajų abėcėlė
-        </p>
-        <h1>Hebrajų abėcėlė</h1>
-        <p className="lede">
-          Kortelėje – hebrajiška raidė, balsė arba skiemuo. Pabandykite perskaityti, spustelėkite kortelę ir pažiūrėkite
-          lietuvišką transkripciją. Ko nežinojote, tas pasirodys dažniau.
-        </p>
-      </header>
-
-      <main>
+    <div className="alphabet">
         <fieldset className="decks">
           <legend>Ką mokytis</legend>
           {DECKS.map((d) => (
@@ -119,31 +97,13 @@ export default function App({ random = Math.random }: Props) {
           ))}
         </fieldset>
 
-        <fieldset className="decks">
-          <legend>Raidžių stilius</legend>
-          {STYLES.map((st) => (
-            <label key={st.id} className="deck">
-              <input
-                type="checkbox"
-                checked={styles.includes(st.id)}
-                disabled={styles.length === 1 && styles.includes(st.id)}
-                onChange={() => toggleStyle(st.id)}
-              />
-              <span className={`deck-label style-sample style-${st.id}`} lang="he" dir="rtl">
-                אבג
-              </span>
-              <span className="deck-label">{st.label}</span>
-              <span className="deck-desc">{st.description}</span>
-            </label>
-          ))}
-        </fieldset>
-
         {current ? (
           <>
             <div className="stage">
-              <button
+              <div
                 key={turn}
-                type="button"
+                role="button"
+                tabIndex={0}
                 className={`card${flipped ? ' is-flipped' : ''}`}
                 onClick={() => setFlipped((f) => !f)}
                 aria-label={flipped ? 'Kortelė atversta, spustelėkite, kad apverstumėte atgal' : 'Apversti kortelę'}
@@ -183,13 +143,14 @@ export default function App({ random = Math.random }: Props) {
                         ) : (
                           <span className="sound silent">tylioji</span>
                         )}
+                        {current.deck === 'skiemenys' && <SpeakButton text={current.hebrew} label={current.sound} />}
                         <span className="name">{current.name}</span>
                         {current.hint && <span className="hint">{current.hint}</span>}
                       </>
                     )}
                   </span>
                 </span>
-              </button>
+              </div>
             </div>
 
             <div className="answers">
@@ -227,14 +188,9 @@ export default function App({ random = Math.random }: Props) {
             </button>
           )}
         </section>
-      </main>
-
-      <footer className="colophon">
-        <p>
-          Tarimas – šiuolaikinės hebrajų (Izraelio) kalbos. Kortelė laikoma išmokta, kai ją kelis kartus iš eilės žinote.
-          Pažanga saugoma tik šioje naršyklėje.
-        </p>
-      </footer>
+      <p className="aside">
+        Tarimas – šiuolaikinės hebrajų (Izraelio) kalbos. Kortelė laikoma išmokta, kai ją kelis kartus iš eilės žinote.
+      </p>
     </div>
   );
 }

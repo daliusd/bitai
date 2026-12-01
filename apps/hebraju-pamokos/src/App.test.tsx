@@ -1,0 +1,193 @@
+import { afterEach, describe, expect, it } from 'vitest';
+import { act, render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import App, { parseHash } from './App';
+
+function go(hash: string) {
+  act(() => {
+    window.location.hash = hash;
+    window.dispatchEvent(new HashChangeEvent('hashchange'));
+  });
+}
+
+afterEach(() => {
+  window.location.hash = '';
+});
+
+describe('routing', () => {
+  it('parses theme and exercise from the hash', () => {
+    expect(parseHash('')).toEqual([undefined, undefined]);
+    expect(parseHash('#/')).toEqual([undefined, undefined]);
+    expect(parseHash('#/kur')).toEqual(['kur', undefined]);
+    expect(parseHash('#/kur/sostines')).toEqual(['kur', 'sostines']);
+  });
+
+  it('lists the themes on the home page and opens one', async () => {
+    render(<App random={() => 0} />);
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Hebrajų kalbos pamokos');
+    expect(screen.getByRole('note')).toHaveTextContent('sukūrė dirbtinis intelektas');
+    expect(screen.getByRole('link', { name: /Abėcėlė/ })).toHaveAttribute('href', '#/abecele');
+    expect(screen.getByRole('link', { name: /Savaitės dienos/ })).toBeInTheDocument();
+
+    go('#/ivardziai');
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Asmeniniai įvardžiai');
+    expect(screen.getByText('Ką reikia žinoti')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Kortelės' })).toHaveAttribute('aria-current', 'page');
+
+    go('#/nera');
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Hebrajų kalbos pamokos');
+  });
+});
+
+describe('alphabet', () => {
+  it('flips the card to show the transcription and moves on after grading', async () => {
+    go('#/abecele');
+    // random() = 0 always draws the first card of the pool: Alef, then Bet.
+    render(<App random={() => 0} />);
+    const card = screen.getByRole('button', { name: 'Apversti kortelę' });
+    expect(card).toHaveTextContent('א');
+
+    await userEvent.click(card);
+    expect(screen.getByText('Alef')).toBeInTheDocument();
+    expect(screen.getByText('tylioji')).toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole('button', { name: 'Žinojau' }));
+    expect(screen.queryByText('Alef')).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Apversti kortelę' })).toHaveTextContent('בּ');
+    expect(screen.getByText(/šįkart žinojote 1, nežinojote 0/)).toBeInTheDocument();
+    await userEvent.keyboard('{ArrowLeft}');
+    expect(screen.getByText(/šįkart žinojote 1, nežinojote 1/)).toBeInTheDocument();
+  });
+
+  it('switches decks and remembers the choice', async () => {
+    go('#/abecele');
+    render(<App random={() => 0} />);
+    await userEvent.click(screen.getByLabelText(/Raidės/));
+    expect(screen.getByText('Pasirinkite bent vieną rinkinį.')).toBeInTheDocument();
+
+    await userEvent.click(screen.getByLabelText(/Skiemenys/));
+    expect(screen.getByRole('button', { name: 'Apversti kortelę' })).toHaveTextContent('אַ');
+    expect(screen.getByRole('region', { name: 'Pažanga' })).toHaveTextContent('Išmokta 0 iš 232');
+    expect(JSON.parse(localStorage.getItem('hebraju-pamokos.abecele.decks')!)).toEqual(['skiemenys']);
+  });
+
+  it('keeps progress and style choice saved by the old alphabet page', () => {
+    localStorage.setItem('hebraju-abecele.decks', JSON.stringify(['balses']));
+    localStorage.setItem('hebraju-abecele.styles', JSON.stringify(['rasytinis']));
+    go('#/abecele');
+    render(<App random={() => 0} />);
+    expect(screen.getByRole('checkbox', { name: /Balsės/ })).toBeChecked();
+    expect(screen.getByRole('checkbox', { name: /Rašytinis/ })).toBeChecked();
+    expect(screen.getByRole('checkbox', { name: /Knyginis/ })).not.toBeChecked();
+  });
+});
+
+describe('theme exercises', () => {
+  it('shows a word card in every chosen style and the meaning on the back', async () => {
+    go('#/ivardziai/korteles');
+    render(<App random={() => 0} />);
+    const card = screen.getByRole('button', { name: 'Apversti kortelę' });
+    const shown = () => [...card.querySelectorAll('.front .he')].map((el) => el.className);
+    expect(shown()).toEqual(['he style-knyginis word']);
+    expect(card).toHaveTextContent('אֲנִי');
+
+    await userEvent.click(screen.getByRole('checkbox', { name: /Rašytinis/ }));
+    expect(shown()).toEqual(['he style-knyginis word', 'he style-rasytinis word']);
+
+    await userEvent.click(card);
+    expect(card).toHaveTextContent('aš');
+    expect(card).toHaveTextContent('ani');
+  });
+
+  it('hides nikud when switched off', async () => {
+    go('#/ivardziai/korteles');
+    render(<App random={() => 0} />);
+    await userEvent.click(screen.getByRole('radio', { name: /Be nikudo/ }));
+    expect(screen.getByRole('button', { name: 'Apversti kortelę' })).toHaveTextContent('אני');
+    expect(JSON.parse(localStorage.getItem('hebraju-pamokos.nikud')!)).toBe(false);
+  });
+
+  it('fills the gap: a wrong choice is marked, the right one completes the sentence', async () => {
+    go('#/is-kur/mi-me');
+    // shuffle with random() = 0 moves the first item to the end, so the second one comes first: Liz from Canada.
+    render(<App random={() => 0} />);
+    expect(screen.getByText(/1 iš 20/)).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'מֵ' }));
+    expect(screen.getByRole('button', { name: 'מֵ' })).toHaveClass('is-wrong');
+    expect(screen.queryByRole('button', { name: 'Toliau' })).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'מִ' }));
+    expect(screen.getByText('Liz iš Kanados.')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Toliau' }));
+    expect(screen.getByText(/2 iš 20/)).toBeInTheDocument();
+  });
+
+  it('keeps nikud on in a fill exercise whose choices differ only by nikud', async () => {
+    localStorage.setItem('hebraju-pamokos.nikud', 'false');
+    go('#/is-kur/mi-me');
+    render(<App random={() => 0} />);
+    expect(screen.getByRole('button', { name: 'מִ' })).toBeInTheDocument();
+  });
+
+  it('matches pairs', async () => {
+    go('#/klausimai/poros');
+    render(<App random={() => 0} />);
+    const grid = document.querySelector('.match-grid') as HTMLElement;
+    const [left, right] = [...grid.querySelectorAll('.match-col')] as HTMLElement[];
+    const ma = within(left).getByText('מָה?');
+    await userEvent.click(ma);
+    await userEvent.click(within(right).getByText('kur?'));
+    expect(within(right).getByText('kur?').closest('button')).toHaveClass('is-wrong');
+
+    for (const [he, lt] of [
+      ['מִי?', 'kas? (apie žmogų)'],
+      ['מָה?', 'kas? ką? (apie daiktą)'],
+      ['אֵיפֹה?', 'kur?'],
+      ['מֵאַיִן?', 'iš kur?'],
+    ]) {
+      await userEvent.click(within(left).getByText(he));
+      await userEvent.click(within(right).getByText(lt));
+    }
+    expect(screen.getByRole('status')).toHaveTextContent('Klaidų: 1');
+  });
+
+  it('asks multiple-choice questions and scores them', async () => {
+    go('#/klausimai/testas');
+    render(<App random={() => 0} />);
+    expect(screen.getByText('Klausimas 1 iš 4')).toBeInTheDocument();
+    const prompt = document.querySelector('.prompt-he')!.textContent!;
+    const answers: Record<string, string> = {
+      'מִי?': 'kas? (apie žmogų)',
+      'מָה?': 'kas? ką? (apie daiktą)',
+      'אֵיפֹה?': 'kur?',
+      'מֵאַיִן?': 'iš kur?',
+    };
+    await userEvent.click(screen.getByRole('button', { name: answers[prompt] }));
+    expect(screen.getByRole('button', { name: answers[prompt] })).toHaveClass('is-right');
+    await userEvent.click(screen.getByRole('button', { name: 'Toliau' }));
+    expect(screen.getByText('Klausimas 2 iš 4')).toBeInTheDocument();
+  });
+
+  it('puts the days of the week in order', async () => {
+    go('#/dienos/tvarka');
+    render(<App random={() => 0} />);
+    const pile = () => document.querySelector('.order-pile') as HTMLElement;
+    await userEvent.click(within(pile()).getByText('יוֹם שֵׁנִי'));
+    expect(within(pile()).getByText('יוֹם שֵׁנִי').closest('button')).toHaveClass('is-wrong');
+    for (const day of ['יוֹם רִאשׁוֹן', 'יוֹם שֵׁנִי', 'יוֹם שְׁלִישִׁי', 'יוֹם רְבִיעִי', 'יוֹם חֲמִישִׁי', 'יוֹם שִׁשִּׁי', 'שַׁבָּת']) {
+      await userEvent.click(within(pile()).getByText(day));
+    }
+    expect(screen.getByRole('status')).toHaveTextContent('Klaidų: 1');
+  });
+
+  it('finds cities on the map', async () => {
+    go('#/miestai/zemelapis');
+    render(<App random={() => 0} />);
+    const target = document.querySelector('.map-target')!.textContent!;
+    const cities = screen.getAllByRole('button', { name: 'Miestas' });
+    expect(cities).toHaveLength(11);
+    await userEvent.click(screen.getByLabelText('Rodyti visus pavadinimus'));
+    const label = [...document.querySelectorAll('.city-label')].find((el) => el.textContent === target)!;
+    await userEvent.click(label.closest('g')!);
+    expect(label.closest('g')).toHaveClass('is-found');
+  });
+});

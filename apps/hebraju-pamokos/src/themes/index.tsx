@@ -1,0 +1,46 @@
+import { H } from '../components/Hebrew';
+import { dienos } from './dienos';
+import { isKur } from './is-kur';
+import { ivardziai } from './ivardziai';
+import { klausimai } from './klausimai';
+import { kur } from './kur';
+import { miestai } from './miestai';
+import { sakiniai } from './sakiniai';
+import type { Theme } from './types';
+
+function AlphabetTheory() {
+  return (
+    <>
+      <p>
+        Hebrajų abėcėlėje – 22 raidės, visos priebalsės. Rašoma ir skaitoma <b>iš dešinės į kairę</b>. Didžiųjų raidžių
+        nėra, bet penkios raidės žodžio gale rašomos kitaip: <H say={false}>כ → ך</H>, <H say={false}>מ → ם</H>,{' '}
+        <H say={false}>נ → ן</H>, <H say={false}>פ → ף</H>, <H say={false}>צ → ץ</H>.
+      </p>
+      <p>
+        Balsės žymimos taškeliais ir brūkšneliais po raide arba virš jos – tai <i>nikudas</i>. Jis rašomas vaikų
+        knygose ir vadovėliuose, o laikraščiuose, gatvėse ir internete jo dažniausiai nėra. Todėl temų užduotyse nikudą
+        galima išjungti.
+      </p>
+      <p>
+        Taškas raidės viduje (<i>dagešas</i>) keičia trijų raidžių tarimą: <H say={false}>בּ</H> b / <H say={false}>ב</H>{' '}
+        v, <H say={false}>כּ</H> k / <H say={false}>כ</H> ch, <H say={false}>פּ</H> p / <H say={false}>פ</H> f.
+      </p>
+    </>
+  );
+}
+
+export const abecele: Theme = {
+  id: 'abecele',
+  title: 'Abėcėlė',
+  he: 'הָאָלֶף־בֵּית',
+  summary: 'Raidės, balsės (nikudas) ir skiemenys su lietuviška transkripcija.',
+  Theory: AlphabetTheory,
+  words: [],
+  exercises: [{ id: 'korteles', kind: 'alphabet', label: 'Kortelės' }],
+};
+
+export const THEMES: Theme[] = [abecele, ivardziai, klausimai, sakiniai, kur, isKur, dienos, miestai];
+
+export function findTheme(id: string): Theme | undefined {
+  return THEMES.find((t) => t.id === id);
+}

@@ -59,7 +59,9 @@ export function SettingsPanel({ showNikud = true }: { showNikud?: boolean }) {
       {!speech.canSpeak && (
         <p className="aside">
           Jūsų naršyklėje nerasta hebrajų balso, todėl tarimo mygtukų nėra. Hebrajų balsą turi „iPhone“, „Mac“ ir
-          dauguma „Android“ telefonų; „Windows“ kompiuteryje jį galima įdiegti nustatymuose (Laikas ir kalba → Kalba).
+          dauguma „Android“ telefonų. „Windows“ kompiuteryje atidarykite puslapį naršykle „Microsoft Edge“ (joje
+          hebrajų balsas jau yra) arba įdiekite jį: Parametrai → Laikas ir kalba → Kalbėjimas → Pridėti balsų → hebrajų
+          (Izraelis), tada visiškai uždarykite ir vėl atidarykite naršyklę.
         </p>
       )}
     </div>

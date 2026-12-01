@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { CARDS, cardsFor } from '../themes/abecele-cards';
 import { grade, isLearned, pickNext, weightOf } from './practice';
 import { sample, shuffle, stripNikud } from './hebrew';
-import { findHebrewVoice } from './speech';
+import { findHebrewVoice, speechState } from './speech';
 import { readStored } from './storage';
 import { fromPrefix } from '../themes/is-kur';
 import { THEMES } from '../themes';
@@ -125,6 +125,14 @@ describe('speech', () => {
     expect(findHebrewVoice([v('en-US', true), v('he-IL', false), v('he-IL', true)])).toEqual(v('he-IL', true));
     expect(findHebrewVoice([v('iw_IL', false)])).toEqual(v('iw_IL', false));
     expect(findHebrewVoice([v('en-US', true)])).toBeNull();
+  });
+
+  it('offers speech while the voice list is still empty (iOS loads it late)', () => {
+    const v = (lang: string) => ({ lang, localService: true }) as SpeechSynthesisVoice;
+    expect(speechState(null)).toEqual({ canSpeak: false, voice: null });
+    expect(speechState([])).toEqual({ canSpeak: true, voice: null });
+    expect(speechState([v('en-US')])).toEqual({ canSpeak: false, voice: null });
+    expect(speechState([v('en-US'), v('he-IL')])).toEqual({ canSpeak: true, voice: v('he-IL') });
   });
 });
 

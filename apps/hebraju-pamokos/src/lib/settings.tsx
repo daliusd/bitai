@@ -3,14 +3,14 @@
 import { createContext, useContext, useMemo, type ReactNode } from 'react';
 import { usePersistentState } from './storage';
 import { ALL_STYLES, isStyleList, type StyleId } from './styles';
-import { useHebrewVoice } from './speech';
+import { useSpeech, type Speech } from './speech';
 
 export interface Settings {
   styles: StyleId[];
   toggleStyle: (id: StyleId) => void;
   nikud: boolean;
   setNikud: (on: boolean) => void;
-  voice: SpeechSynthesisVoice | null;
+  speech: Speech;
   random: () => number;
 }
 
@@ -20,7 +20,7 @@ export function SettingsProvider({ children, random = Math.random }: { children:
   const [storedStyles, setStyles] = usePersistentState<StyleId[]>('styles', ['knyginis'], 'styles');
   const styles: StyleId[] = isStyleList(storedStyles) ? storedStyles : ['knyginis'];
   const [nikud, setNikud] = usePersistentState<boolean>('nikud', true);
-  const voice = useHebrewVoice();
+  const speech = useSpeech();
 
   const value = useMemo<Settings>(
     () => ({
@@ -34,10 +34,10 @@ export function SettingsProvider({ children, random = Math.random }: { children:
       },
       nikud,
       setNikud,
-      voice,
+      speech,
       random,
     }),
-    [styles.join(','), nikud, voice, random],
+    [styles.join(','), nikud, speech, random],
   );
   return <SettingsContext.Provider value={value}>{children}</SettingsContext.Provider>;
 }

@@ -35,15 +35,15 @@ export function He({ text, style, styleKey, alwaysNikud, className }: HeProps) {
 
 /** A small button that reads Hebrew text aloud; hidden when the browser has no Hebrew voice. */
 export function SpeakButton({ text, label }: { text: string; label?: string }) {
-  const { voice } = useSettings();
-  if (!voice) return null;
+  const { speech } = useSettings();
+  if (!speech.canSpeak) return null;
   return (
     <button
       type="button"
       className="speak"
       onClick={(e) => {
         e.stopPropagation();
-        speak(text, voice);
+        speak(text, speech.voice);
       }}
       aria-label={`Paklausyti: ${label ?? stripNikud(text)}`}
       title="Paklausyti"

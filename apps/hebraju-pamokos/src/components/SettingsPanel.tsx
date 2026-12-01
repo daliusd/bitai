@@ -1,9 +1,15 @@
 import { useSettings } from '../lib/settings';
 import { STYLES } from '../lib/styles';
 
+/** iPhone and iPad (iPadOS reports itself as a Mac with a touch screen). */
+function isIOS(): boolean {
+  const ua = navigator.userAgent;
+  return /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+}
+
 /** Letter style and nikud switches shown above the exercises. */
 export function SettingsPanel({ showNikud = true }: { showNikud?: boolean }) {
-  const { styles, toggleStyle, nikud, setNikud, voice } = useSettings();
+  const { styles, toggleStyle, nikud, setNikud, speech } = useSettings();
   return (
     <div className="settings">
       <fieldset className="decks">
@@ -44,7 +50,13 @@ export function SettingsPanel({ showNikud = true }: { showNikud?: boolean }) {
           </label>
         </fieldset>
       )}
-      {!voice && (
+      {speech.canSpeak && isIOS() && (
+        <p className="aside">
+          Negirdite tarimo? „iPhone“ ir „iPad“ naršyklės balsas nutyla, kai įjungtas tylusis režimas (šoninis jungiklis
+          arba skambučio garsas išjungtas).
+        </p>
+      )}
+      {!speech.canSpeak && (
         <p className="aside">
           Jūsų naršyklėje nerasta hebrajų balso, todėl tarimo mygtukų nėra. Hebrajų balsą turi „iPhone“, „Mac“ ir
           dauguma „Android“ telefonų; „Windows“ kompiuteryje jį galima įdiegti nustatymuose (Laikas ir kalba → Kalba).

@@ -7,6 +7,8 @@ import { readStored } from './storage';
 import { fromPrefix } from '../themes/is-kur';
 import { THEMES } from '../themes';
 import { diffWords } from '../components/Conversation';
+import { makeTask } from '../components/Dictation';
+import { digitsWords, numberWords } from './numbers';
 
 function byId(id: string) {
   const card = CARDS.find((c) => c.id === id)!;
@@ -141,6 +143,34 @@ describe('conversation', () => {
         }
       }
     }
+  });
+});
+
+describe('numbers', () => {
+  it('says 0–100 in the feminine counting form', () => {
+    expect(numberWords(0).he).toBe('אֶפֶס');
+    expect(numberWords(7)).toEqual({ he: 'שֶׁבַע', tr: 'ševa' });
+    expect(numberWords(12).tr).toBe('štem-esre');
+    expect(numberWords(20).tr).toBe('esrim');
+    expect(numberWords(21).tr).toBe('esrim ve-achat');
+    expect(numberWords(22).tr).toBe('esrim u-štaim');
+    expect(numberWords(58).tr).toBe('chamišim u-šmone');
+    expect(numberWords(90).tr).toBe('tišim');
+    expect(numberWords(100).tr).toBe('mea');
+    expect(() => numberWords(101)).toThrow();
+  });
+
+  it('reads a phone number digit by digit', () => {
+    expect(digitsWords('050-1').tr).toBe('efes, chameš, efes, achat');
+  });
+
+  it('makes dictation tasks in the chosen range', () => {
+    expect(makeTask('iki20', () => 0.999).answer).toBe('20');
+    expect(makeTask('iki100', () => 0).answer).toBe('21');
+    const phone = makeTask('telefonas', () => 0.5);
+    expect(phone.answer).toMatch(/^05\d{8}$/);
+    expect(phone.shown).toBe('055-5555555');
+    expect(makeTask('adresas', () => 0).spoken).toBe('רְחוֹב הֶרְצְל מִסְפָּר אַחַת');
   });
 });
 

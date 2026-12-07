@@ -10,6 +10,7 @@ import { kur } from './kur';
 import { miestai } from './miestai';
 import { pokalbis } from './pokalbis';
 import { sakiniai } from './sakiniai';
+import { skaiciai } from './skaiciai';
 import { vardas } from './vardas';
 import type { Theme } from './types';
 
@@ -61,6 +62,7 @@ export const THEMES: Theme[] = [
   vardas,
   pokalbis,
   dialogai,
+  skaiciai,
 ];
 
 export function findTheme(id: string): Theme | undefined {

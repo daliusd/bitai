@@ -3,6 +3,7 @@ import type { Exercise, Theme } from '../themes/types';
 import { Alphabet } from './Alphabet';
 import { Conversation } from './Conversation';
 import { DialogView } from './DialogView';
+import { Dictation } from './Dictation';
 import { Fill } from './Fill';
 import { Flashcards } from './Flashcards';
 import { MapQuiz } from './MapQuiz';
@@ -34,6 +35,8 @@ function ExerciseView({ theme, exercise }: { theme: Theme; exercise: Exercise })
       return <Conversation themeId={theme.id} items={exercise.items} />;
     case 'dialog':
       return <DialogView id={`${theme.id}-${exercise.id}`} dialog={exercise.dialog} />;
+    case 'dictation':
+      return <Dictation />;
   }
 }
 

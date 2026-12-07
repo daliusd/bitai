@@ -70,7 +70,8 @@ export type Exercise =
   | { id: string; kind: 'alphabet'; label: string }
   | { id: string; kind: 'writing'; label: string }
   | { id: string; kind: 'conversation'; label: string; items: ConvoItem[] }
-  | { id: string; kind: 'dialog'; label: string; dialog: Dialog };
+  | { id: string; kind: 'dialog'; label: string; dialog: Dialog }
+  | { id: string; kind: 'dictation'; label: string };
 
 export interface Theme {
   id: string;

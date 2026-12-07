@@ -1628,3 +1628,72 @@ mark.diff {
     padding-top: 0;
   }
 }
+
+/* Dictation */
+.dictation-box {
+  gap: 0.9rem;
+}
+
+.dictation-listen {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.dictation-words {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: row-reverse;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+  margin: 0;
+}
+
+.dictation-words .he {
+  font-size: clamp(1.7rem, 7vw, 2.4rem);
+  line-height: 1.4;
+}
+
+.dictation-input input {
+  font: inherit;
+  font-size: 1.6rem;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  width: min(16rem, 100%);
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--bg);
+  color: var(--ink);
+}
+
+.dictation-input input:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.dictation-input input.is-right {
+  border-color: var(--hit);
+  background: color-mix(in srgb, var(--hit) 14%, var(--paper));
+}
+
+.dictation-input input.is-wrong {
+  border-color: var(--miss);
+  background: color-mix(in srgb, var(--miss) 12%, var(--paper));
+}
+
+.dictation-result p {
+  margin: 0;
+}
+
+.dictation-box .btn-next {
+  margin-top: 0;
+  align-self: stretch;
+}
+
+.dictation-box .btn-next:disabled {
+  opacity: 0.5;
+  cursor: default;
+}

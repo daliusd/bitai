@@ -238,6 +238,22 @@ describe('dialogues', () => {
   });
 });
 
+describe('numbers', () => {
+  it('checks a typed number in the dictation', async () => {
+    go('#/skaiciai/diktantas');
+    // random() = 0 gives 0 in the 0–20 range; without a Hebrew voice the number is shown in words.
+    render(<App random={() => 0} />);
+    expect(document.querySelector('.dictation-words')).toHaveTextContent('אֶפֶס');
+    const input = screen.getByRole('textbox', { name: 'Skaičius' });
+    await userEvent.type(input, '1{Enter}');
+    expect(screen.getByRole('status')).toHaveTextContent('Neteisingai. 0');
+    await userEvent.click(screen.getByRole('button', { name: 'Kitas skaičius' }));
+    await userEvent.type(screen.getByRole('textbox', { name: 'Skaičius' }), '0{Enter}');
+    expect(screen.getByRole('status')).toHaveTextContent('Teisingai!');
+    expect(screen.getByText('Teisingai 1 iš 2.')).toBeInTheDocument();
+  });
+});
+
 describe('handwriting', () => {
   it('shows the stroke order of a letter and switches letters', async () => {
     go('#/abecele/rasymas');

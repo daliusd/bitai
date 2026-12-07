@@ -1,6 +1,8 @@
 import { useEffect } from 'react';
 import type { Exercise, Theme } from '../themes/types';
 import { Alphabet } from './Alphabet';
+import { Conversation } from './Conversation';
+import { DialogView } from './DialogView';
 import { Fill } from './Fill';
 import { Flashcards } from './Flashcards';
 import { MapQuiz } from './MapQuiz';
@@ -28,6 +30,10 @@ function ExerciseView({ theme, exercise }: { theme: Theme; exercise: Exercise })
       return <Order words={theme.words} intro={exercise.intro} />;
     case 'map':
       return <MapQuiz words={theme.words} />;
+    case 'conversation':
+      return <Conversation themeId={theme.id} items={exercise.items} />;
+    case 'dialog':
+      return <DialogView id={`${theme.id}-${exercise.id}`} dialog={exercise.dialog} />;
   }
 }
 

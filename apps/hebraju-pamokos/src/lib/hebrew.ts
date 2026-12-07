@@ -7,6 +7,9 @@
 const PLAIN_SPELLING: Record<string, string> = {
   'תַּיָּר': 'תייר',
   'תַּיֶּרֶת': 'תיירת',
+  'פִּיצֵרִיָּה': 'פיצרייה',
+  // Holam written without vav in pointed text, with it in everyday spelling.
+  'בֹּקֶר': 'בוקר',
 };
 
 /**

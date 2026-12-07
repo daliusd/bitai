@@ -25,6 +25,41 @@ export interface FillItem {
   lt: string;
 }
 
+/** One line in Hebrew with its transcription and Lithuanian translation. */
+export interface Line {
+  he: string;
+  tr: string;
+  lt: string;
+}
+
+/** A man's and a woman's version of the same line. */
+export interface Gendered {
+  m: Line;
+  f: Line;
+}
+
+/** A question asked to "you", in the form for a man and for a woman, with example answers. */
+export interface ConvoItem {
+  id: string;
+  q: Gendered;
+  /** Example answers; the first is the main one. The man answers in the masculine, the woman in the feminine. */
+  a: Gendered[];
+  note?: string;
+}
+
+export interface Speaker {
+  he: string;
+  lt: string;
+}
+
+/** A short dialogue to read and listen to. */
+export interface Dialog {
+  /** Where it happens, in Lithuanian. */
+  scene: string;
+  speakers: Record<string, Speaker>;
+  lines: (Line & { who: string })[];
+}
+
 export type Exercise =
   | { id: string; kind: 'cards'; label: string }
   | { id: string; kind: 'quiz'; label: string }
@@ -33,7 +68,9 @@ export type Exercise =
   | { id: string; kind: 'order'; label: string; intro: string }
   | { id: string; kind: 'map'; label: string }
   | { id: string; kind: 'alphabet'; label: string }
-  | { id: string; kind: 'writing'; label: string };
+  | { id: string; kind: 'writing'; label: string }
+  | { id: string; kind: 'conversation'; label: string; items: ConvoItem[] }
+  | { id: string; kind: 'dialog'; label: string; dialog: Dialog };
 
 export interface Theme {
   id: string;
@@ -49,4 +86,9 @@ export interface Theme {
 /** Builds a fill item, generating its id from the position. */
 export function fill(prefix: string, items: Omit<FillItem, 'id'>[]): FillItem[] {
   return items.map((it, i) => ({ id: `${prefix}-${i + 1}`, ...it }));
+}
+
+/** Builds a line from Hebrew, transcription and translation. */
+export function line(he: string, tr: string, lt: string): Line {
+  return { he, tr, lt };
 }

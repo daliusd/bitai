@@ -6,6 +6,7 @@ import { findHebrewVoice, speechState } from './speech';
 import { readStored } from './storage';
 import { fromPrefix } from '../themes/is-kur';
 import { THEMES } from '../themes';
+import { diffWords } from '../components/Conversation';
 
 function byId(id: string) {
   const card = CARDS.find((c) => c.id === id)!;
@@ -78,6 +79,7 @@ describe('hebrew', () => {
 
   it('writes a doubled yod where everyday spelling has one', () => {
     expect(stripNikud('הוּא תַּיָּר, הִיא תַּיֶּרֶת.')).toBe('הוא תייר, היא תיירת.');
+    expect(stripNikud('בַּבֹּקֶר בַּפִּיצֵרִיָּה')).toBe('בבוקר בפיצרייה');
   });
 
   it('shuffles without losing items and samples without the excluded one', () => {
@@ -115,6 +117,29 @@ describe('themes', () => {
       }
       // Quizzes and pairs need enough words for distractors.
       if (t.exercises.some((e) => e.kind === 'quiz' || e.kind === 'match')) expect(t.words.length).toBeGreaterThanOrEqual(4);
+    }
+  });
+});
+
+describe('conversation', () => {
+  it('marks the words that differ between the man\'s and the woman\'s version', () => {
+    expect(diffWords('אֵיפֹה אַתָּה גָּר?', 'אֵיפֹה אַתְּ גָּרָה?')).toEqual([false, true, true]);
+    expect(diffWords('מָה שִׁמְךָ?', 'מָה שְׁמֵךְ?')).toEqual([false, true]);
+    expect(diffWords('שְׁמִי דָּנִי.', 'שְׁמִי דָּנִי.')).toEqual([false, false]);
+    // Different length: words the other sentence lacks.
+    expect(diffWords('אֲנִי עוֹלֶה חָדָשׁ.', 'אֲנִי עוֹלָה חֲדָשָׁה רַק.')).toEqual([false, true, true]);
+  });
+
+  it('every question has a man\'s and a woman\'s version that differ', () => {
+    for (const t of THEMES) {
+      for (const e of t.exercises) {
+        if (e.kind !== 'conversation') continue;
+        expect(new Set(e.items.map((i) => i.id)).size).toBe(e.items.length);
+        for (const item of e.items) {
+          expect(item.q.m.he).not.toBe(item.q.f.he);
+          expect(item.a.length).toBeGreaterThan(0);
+        }
+      }
     }
   });
 });

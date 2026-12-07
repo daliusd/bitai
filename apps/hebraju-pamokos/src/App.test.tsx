@@ -192,6 +192,52 @@ describe('theme exercises', () => {
   });
 });
 
+describe('conversation', () => {
+  it('asks a question to a man or a woman and reveals the answer with the gender differences', async () => {
+    go('#/pokalbis');
+    render(<App random={() => 0} />);
+    await userEvent.click(screen.getByRole('button', { name: 'Vyrui' }));
+    expect(screen.getByText(/Klausia vyro/)).toBeInTheDocument();
+    // random() = 0 picks the first question: the name.
+    expect(document.querySelector('.convo-box')).toHaveTextContent('מָה שִׁמְךָ?');
+    expect(screen.queryByRole('region', { name: 'Atsakymas' })).not.toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole('button', { name: 'Parodyti atsakymą' }));
+    const answer = screen.getByRole('region', { name: 'Atsakymas' });
+    expect(answer).toHaveTextContent('Vyras galėtų atsakyti');
+    expect(answer).toHaveTextContent('Mano vardas Dani.');
+    // The woman's question is shown for comparison, with the changed word marked.
+    const marked = [...answer.querySelectorAll('mark.diff')].map((m) => m.textContent);
+    expect(marked).toContain('שְׁמֵךְ?');
+
+    await userEvent.click(screen.getByRole('button', { name: 'Atsakiau panašiai' }));
+    expect(screen.getByText(/Šįkart atsakėte panašiai 1/)).toBeInTheDocument();
+    expect(screen.getByText(/Klausia vyro/)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Parodyti atsakymą' })).toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole('button', { name: 'Moteriai' }));
+    expect(screen.getByText(/Klausia moters/)).toBeInTheDocument();
+  });
+});
+
+describe('dialogues', () => {
+  it('shows a dialogue, its translation on request, and line by line', async () => {
+    go('#/dialogai/bankas');
+    render(<App random={() => 0} />);
+    const lines = () => document.querySelectorAll('.dialog-line');
+    expect(lines()).toHaveLength(14);
+    expect(screen.queryByText('Laba diena, mano vardas Marija.')).not.toBeInTheDocument();
+
+    await userEvent.click(screen.getByLabelText('Rodyti tarimą ir vertimą'));
+    expect(screen.getByText('Laba diena, mano vardas Marija.')).toBeInTheDocument();
+
+    await userEvent.click(screen.getByLabelText('Po vieną eilutę'));
+    expect(lines()).toHaveLength(1);
+    await userEvent.click(screen.getByRole('button', { name: /Kita eilutė/ }));
+    expect(lines()).toHaveLength(2);
+  });
+});
+
 describe('handwriting', () => {
   it('shows the stroke order of a letter and switches letters', async () => {
     go('#/abecele/rasymas');

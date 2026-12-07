@@ -1,11 +1,16 @@
 import { H } from '../components/Hebrew';
+import { darbas } from './darbas';
+import { dialogai } from './dialogai';
 import { dienos } from './dienos';
 import { isKur } from './is-kur';
+import { kada } from './kada';
 import { ivardziai } from './ivardziai';
 import { klausimai } from './klausimai';
 import { kur } from './kur';
 import { miestai } from './miestai';
+import { pokalbis } from './pokalbis';
 import { sakiniai } from './sakiniai';
+import { vardas } from './vardas';
 import type { Theme } from './types';
 
 function AlphabetTheory() {
@@ -42,7 +47,21 @@ export const abecele: Theme = {
   ],
 };
 
-export const THEMES: Theme[] = [abecele, ivardziai, klausimai, sakiniai, kur, isKur, dienos, miestai];
+export const THEMES: Theme[] = [
+  abecele,
+  ivardziai,
+  klausimai,
+  sakiniai,
+  kur,
+  isKur,
+  dienos,
+  miestai,
+  darbas,
+  kada,
+  vardas,
+  pokalbis,
+  dialogai,
+];
 
 export function findTheme(id: string): Theme | undefined {
   return THEMES.find((t) => t.id === id);

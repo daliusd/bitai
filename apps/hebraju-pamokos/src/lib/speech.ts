@@ -75,3 +75,51 @@ export function speak(text: string, voice: SpeechSynthesisVoice | null, rate = 0
   current = u;
   s.speak(u);
 }
+
+/** Utterances of a sequence, kept for the same reason as `current`. */
+let queue: SpeechSynthesisUtterance[] = [];
+
+/**
+ * Reads several texts one after another (a whole dialogue). `onLine` gets the index of the
+ * line being read, and -1 when the reading ends or is stopped.
+ */
+export function speakSequence(
+  texts: string[],
+  voice: SpeechSynthesisVoice | null,
+  onLine?: (index: number) => void,
+  rate = 0.8,
+): void {
+  const s = synth();
+  if (!s) return;
+  if (s.speaking || s.pending) s.cancel();
+  if (s.paused) s.resume();
+  const batch = texts.map((text, i) => {
+    const u = new SpeechSynthesisUtterance(speakable(text));
+    u.lang = voice?.lang ?? 'he-IL';
+    if (voice) u.voice = voice;
+    u.rate = rate;
+    u.onstart = () => onLine?.(i);
+    const finish = () => {
+      if (queue !== batch) return;
+      if (i === texts.length - 1) {
+        queue = [];
+        onLine?.(-1);
+      }
+    };
+    u.onend = finish;
+    u.onerror = () => {
+      if (queue === batch) {
+        queue = [];
+        onLine?.(-1);
+      }
+    };
+    return u;
+  });
+  queue = batch;
+  batch.forEach((u) => s.speak(u));
+}
+
+export function stopSpeaking(): void {
+  queue = [];
+  synth()?.cancel();
+}

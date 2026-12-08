@@ -14,7 +14,6 @@ describe('App', () => {
 
     const button = screen.getByRole('button', { name: 'Generuoti PDF' });
     expect(button).toBeDisabled();
-    expect(screen.getByText(/Langeliai prasidės nuo šiandien \(7 d\.\)/)).toBeInTheDocument();
 
     await userEvent.type(screen.getByLabelText('Žiurkėno vardas'), 'Pūkas');
     const year = screen.getByLabelText('Metai');
@@ -23,10 +22,9 @@ describe('App', () => {
     await userEvent.selectOptions(screen.getByLabelText('Mėnuo'), 'sausis');
 
     expect(screen.getByText('Pūko priežiūros kalendorius')).toBeInTheDocument();
-    expect(screen.queryByText(/Langeliai prasidės/)).not.toBeInTheDocument();
 
     await userEvent.click(button);
-    expect(generate).toHaveBeenCalledWith({ name: 'Pūkas', year: 2027, month: 1, start: 1 });
+    expect(generate).toHaveBeenCalledWith({ name: 'Pūkas', year: 2027, month: 1 });
     expect(save).toHaveBeenCalledWith(blob, 'Pūkas-kalendorius-2027-01.pdf');
   });
 

@@ -4,7 +4,7 @@ import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { PDFDocument } from 'pdf-lib';
 import { declineName } from './lt';
-import { buildDays, startDay } from './schedule';
+import { buildDays } from './schedule';
 import { ICONS, buildCalendarPdf, pdfFileName } from './pdf';
 import type { Assets } from './pdf';
 
@@ -40,21 +40,13 @@ describe('declineName', () => {
 });
 
 describe('schedule', () => {
-  it('alternates water/food and play days from the start day and cleans on Saturdays', () => {
-    const days = buildDays(2026, 11, 7); // 2026-11-07 is a Saturday
+  it('alternates water/food and play days from the 1st and cleans on Saturdays', () => {
+    const days = buildDays(2026, 11); // 2026-11-01 is a Sunday
     expect(days).toHaveLength(30);
-    expect(days[0]).toEqual({ day: 1, weekday: 6, due: [false, false, false, false] });
-    expect(days[5].due).toEqual([false, false, false, false]); // 6th: before start
-    expect(days[6]).toEqual({ day: 7, weekday: 5, due: [true, true, true, false] });
-    expect(days[7].due).toEqual([false, false, false, true]);
+    expect(days[0]).toEqual({ day: 1, weekday: 6, due: [true, true, false, false] });
+    expect(days[1].due).toEqual([false, false, false, true]);
+    expect(days[6]).toEqual({ day: 7, weekday: 5, due: [true, true, true, false] }); // Saturday, water day
     expect(days[13].due).toEqual([false, false, true, true]); // 14th: Saturday, play day
-  });
-
-  it('starts today only for the current month', () => {
-    const today = new Date(2026, 10, 7);
-    expect(startDay(2026, 11, today)).toBe(7);
-    expect(startDay(2026, 12, today)).toBe(1);
-    expect(startDay(2025, 11, today)).toBe(1);
   });
 });
 

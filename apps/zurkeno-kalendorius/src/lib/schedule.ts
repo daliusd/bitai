@@ -4,11 +4,11 @@ export interface Task {
   icon: Icon;
   title: string;
   text: string;
-  /** n: days since the schedule started, weekday: 0 = Monday. */
+  /** n: days since the 1st of the month, weekday: 0 = Monday. */
   due: (n: number, weekday: number) => boolean;
 }
 
-// Water+food and play alternate: water+food on the start day, play the day after, and so on.
+// Water+food and play alternate: water+food on the 1st, play the day after, and so on.
 const waterDay = (n: number) => n % 2 === 0;
 const playDay = (n: number) => n % 2 === 1;
 
@@ -36,16 +36,11 @@ export function daysInMonth(year: number, month: number): number {
   return new Date(year, month, 0).getDate();
 }
 
-/** month is 1-12. Days before `start` get no checkboxes. */
-export function buildDays(year: number, month: number, start = 1): Day[] {
+/** month is 1-12. */
+export function buildDays(year: number, month: number): Day[] {
   return Array.from({ length: daysInMonth(year, month) }, (_, i) => {
     const day = i + 1;
     const weekday = (new Date(year, month - 1, day).getDay() + 6) % 7;
-    return { day, weekday, due: TASKS.map((t) => day >= start && t.due(day - start, weekday)) };
+    return { day, weekday, due: TASKS.map((t) => t.due(day - 1, weekday)) };
   });
-}
-
-/** The schedule starts today when printing the current month, otherwise on the 1st. */
-export function startDay(year: number, month: number, today = new Date()): number {
-  return year === today.getFullYear() && month === today.getMonth() + 1 ? today.getDate() : 1;
 }

@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import type { FormEvent } from 'react';
 import { MONTHS, declineName } from './lib/lt';
-import { startDay } from './lib/schedule';
 import { generatePdf, saveBlob } from './lib/download';
 
 interface Props {
@@ -19,7 +18,6 @@ export default function App({ generate = generatePdf, save = saveBlob, today = n
 
   const trimmed = name.trim();
   const validYear = Number.isInteger(year) && year >= 2000 && year <= 2100;
-  const start = startDay(year, month, today);
   const title = trimmed ? `${declineName(trimmed).genitive} priežiūros kalendorius` : 'Žiurkėno priežiūros kalendorius';
 
   async function onSubmit(e: FormEvent) {
@@ -28,7 +26,7 @@ export default function App({ generate = generatePdf, save = saveBlob, today = n
     setBusy(true);
     setError('');
     try {
-      const { blob, fileName } = await generate({ name: trimmed, year, month, start });
+      const { blob, fileName } = await generate({ name: trimmed, year, month });
       save(blob, fileName);
     } catch (err) {
       console.error(err);
@@ -93,12 +91,6 @@ export default function App({ generate = generatePdf, save = saveBlob, today = n
 
           <p className="preview" aria-live="polite">
             Antraštė: <b>{title}</b>
-            {start > 1 && (
-              <>
-                <br />
-                Langeliai prasidės nuo šiandien ({start} d.).
-              </>
-            )}
           </p>
 
           <button type="submit" disabled={!trimmed || !validYear || busy}>

@@ -16,8 +16,6 @@ export interface CalendarOptions {
   year: number;
   /** 1-12 */
   month: number;
-  /** First day of the schedule; earlier days get no checkboxes. */
-  start?: number;
 }
 
 export const ICONS: Icon[] = ['hamster', 'water', 'food', 'broom', 'heart', 'pencil', 'sleeping'];
@@ -250,7 +248,7 @@ export async function buildCalendarPdf(opts: CalendarOptions, assets: Assets): P
   ];
   const headH = 1.2 + 9 + 0.6 + Math.max(...headCells.map((h) => h.lines.length)) * HLH + 1.5;
 
-  const days = buildDays(opts.year, opts.month, opts.start ?? 1);
+  const days = buildDays(opts.year, opts.month);
   const rowH = (tableH - headH) / days.length;
   const rowY = (i: number) => tableY + headH + i * rowH;
 

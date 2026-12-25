@@ -20,7 +20,7 @@ Live at **https://bitai.ffff.lt** (the site itself is in Lithuanian).
 | `apps/antra-pakopa/` | Second pension pillar calculator: by age and today's date, why moving the money to the third pillar or an ETF may be worth it during the 2026–2027 exit window, and what each option costs (React + TypeScript + Vite) |
 | `apps/hebraju-pamokos/` | Hebrew for beginners, following the first ulpan lessons: the alphabet flashcards plus themes (pronouns, question words, “where?” and “from where?”, days of the week, cities of Israel), each with a Lithuanian explanation and exercises (flashcards, pairs, quizzes, fill-in sentences, a map) in book print, block or handwritten script, with or without nikud; words are read aloud by the browser's Hebrew voice (React + TypeScript + Vite) |
 | `up/` | Health check endpoint used by Kamal |
-| `robots.txt`, `sitemap.xml`, `404.html`, `images/og/` | Search engine files, the not-found page and 1200×630 link previews |
+| `robots.txt`, `sitemap.xml`, `llms.txt`, `404.html`, `images/og/` | Search engine files, a site overview for LLMs ([llms.txt](https://llmstxt.org)), the not-found page and 1200×630 link previews |
 
 ## Development
 
@@ -51,7 +51,8 @@ engines and link previews:
   `apps/cholesterolis/index.html`;
 - a 1200×630 JPEG preview in `images/og/`, for example a screenshot of the
   page in a 1200×630 window;
-- an entry in `sitemap.xml`.
+- an entry in `sitemap.xml`;
+- a line in `llms.txt`, in English.
 
 ## Deployment
 

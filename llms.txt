@@ -1,0 +1,31 @@
+# Bitai
+
+> Small, self-contained browser tools by Dalius Dobravolskas: visualizations, calculators and utilities. Everything runs client-side, with no servers and no accounts. The site is in Lithuanian; one tool is also available in English.
+
+The calculators and other apps are rendered with JavaScript, so fetching their pages without running it returns little more than the title and description. The health calculators are informational, with links to the research they are based on, and do not replace a doctor's advice.
+
+## Calculators
+
+- [Cholesterolio skaičiuoklė](https://bitai.ffff.lt/cholesterolis/): Cholesterol calculator. Enter blood test results and see how much weight, diet and other lifestyle changes could shift them, with references to studies.
+- [Kraujospūdžio skaičiuoklė](https://bitai.ffff.lt/kraujospudis/): Blood pressure calculator. Enter readings and see how much weight, salt, exercise and other changes could lower them, with references to studies.
+- [Antra pensijų pakopa: likti ar perkelti?](https://bitai.ffff.lt/antra-pakopa/): Lithuanian second pension pillar calculator. By age, why moving the money to the third pillar or an ETF may be worth it, and what each option gains or costs under the 2026 reform rules.
+
+## Visualizations
+
+- [Pasaulinės investicijos pagal sektorius](https://bitai.ffff.lt/pasaulines-investicijos/): How global investment in energy, technology, real estate and other sectors changed in 1990–2025, as interactive charts with sources.
+- [Ryškumo gylio vizualizacija](https://bitai.ffff.lt/ryskumo-gylis/?lang=lt): How camera sensors of different sizes reach the same depth of field with different lenses, with a 3D blur view. Also [in English](https://bitai.ffff.lt/ryskumo-gylis/?lang=en).
+
+## Tools
+
+- [Sporto laikmatis](https://bitai.ffff.lt/laikmatis/): Interval training timer with voice cues: work and rest time, number of intervals and countdown.
+- [Žiurkėno priežiūros kalendorius](https://bitai.ffff.lt/zurkeno-kalendorius/): Printable hamster-care calendar for kids. Enter the hamster's name, year and month and download a PDF.
+- [Hebrajų kalbos pamokos](https://bitai.ffff.lt/hebraju-pamokos/): Hebrew for beginners, explained in Lithuanian: the alphabet, handwriting, numbers and first lesson themes, with flashcards, quizzes, dictation and pronunciation.
+
+## Games
+
+- [Kortos prieš žmogiškumą](https://bitai.ffff.lt/cah/): Lithuanian translation and adaptation of Cards Against Humanity, as printable white and black cards (PDF, CSV). Adults only (18+).
+
+## Optional
+
+- [Source code](https://github.com/daliusd/bitai): GitHub repository, MIT license.
+- [ffff.lt](https://ffff.lt/): The author's website.

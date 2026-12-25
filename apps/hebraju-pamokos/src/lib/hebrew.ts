@@ -8,6 +8,7 @@ const PLAIN_SPELLING: Record<string, string> = {
   'תַּיָּר': 'תייר',
   'תַּיֶּרֶת': 'תיירת',
   'פִּיצֵרִיָּה': 'פיצרייה',
+  'סִפְרִיָּה': 'ספרייה',
   // Holam written without vav in pointed text, with it in everyday spelling.
   'בֹּקֶר': 'בוקר',
 };
@@ -22,9 +23,9 @@ export function stripNikud(text: string): string {
   return out.replace(/[\u0591-\u05BD\u05BF\u05C1\u05C2\u05C4\u05C5\u05C7]/g, '');
 }
 
-/** Hebrew text without the dotted circle used as a placeholder base for vowel marks. */
+/** Text to read aloud: without the dotted circle that carries vowel marks, and without pictures. */
 export function speakable(text: string): string {
-  return text.replace(/◌/g, '').trim();
+  return text.replace(/[◌\u200D\uFE0F]|\p{Extended_Pictographic}/gu, '').trim();
 }
 
 /** Fisher–Yates shuffle that does not mutate its input. */

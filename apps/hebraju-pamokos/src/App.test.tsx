@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { act, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import App, { parseHash } from './App';
+import { THEMES } from './themes';
 
 function go(hash: string) {
   act(() => {
@@ -272,5 +273,71 @@ describe('handwriting', () => {
     expect(screen.getByRole('heading', { level: 3, name: /Reš/ })).toBeInTheDocument();
     await userEvent.keyboard('{ArrowLeft}{ArrowLeft}');
     expect(screen.getByRole('heading', { level: 3, name: /Tav/ })).toBeInTheDocument();
+  });
+});
+
+describe('games', () => {
+  // With random() = 0.999 shuffle keeps the original order.
+  const inOrder = () => 0.999;
+
+  it('builds a sentence: a wrong order can be corrected', async () => {
+    go('#/daugiskaita/sakiniai');
+    render(<App random={inOrder} />);
+    const pile = screen.getByRole('group', { name: 'Žodžiai' });
+    const line = screen.getByRole('group', { name: 'Jūsų sakinys' });
+    await userEvent.click(within(pile).getByRole('button', { name: 'גָּרִים' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Tikrinti' }));
+    expect(screen.getByText(/Dar ne taip/)).toBeInTheDocument();
+    await userEvent.click(within(line).getByRole('button', { name: 'גָּרִים' }));
+    for (const w of ['אֲנַחְנוּ', 'גָּרִים', 'עַל־יַד', 'הַיָּם']) {
+      await userEvent.click(within(pile).getByRole('button', { name: w }));
+    }
+    await userEvent.click(screen.getByRole('button', { name: 'Tikrinti' }));
+    expect(screen.getByText('Dabar teisingai!')).toBeInTheDocument();
+    expect(screen.getByText('anachnu garim al-jad ha-jam')).toBeInTheDocument();
+  });
+
+  it('memory: finds all pairs', async () => {
+    go('#/daiktai/atmintis');
+    render(<App random={inOrder} />);
+    // Unshuffled, each word is followed by its picture.
+    for (let i = 1; i <= 12; i++) {
+      await userEvent.click(screen.getByRole('button', { name: `Uždengta kortelė ${i}` }));
+    }
+    expect(screen.getByText('Fenomenali atmintis! Ėjimų: 6.')).toBeInTheDocument();
+  });
+
+  it('cat scenes: both directions', async () => {
+    go('#/kate/paveiksleliai');
+    render(<App random={inOrder} />);
+    await userEvent.click(screen.getByRole('button', { name: 'הֶחָתוּל עַל הַשּׁוּלְחָן.' }));
+    expect(screen.getByText('Katinas ant stalo.')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Rask paveikslėlį' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Paveikslėlis 2' }));
+    expect(screen.getByRole('button', { name: 'Paveikslėlis 1' })).toHaveClass('is-right');
+    expect(screen.getByRole('button', { name: 'Paveikslėlis 2' })).toHaveClass('is-wrong');
+  });
+
+  it('detective: a wrong accusation clears the suspect, the right one solves the case', async () => {
+    go('#/detektyvas');
+    render(<App random={inOrder} />);
+    await userEvent.click(screen.getByRole('button', { name: /Kitas įkaltis/ }));
+    await userEvent.click(screen.getByRole('button', { name: /Noa/ }));
+    expect(screen.getByText(/Noa – ne kaltininkas/)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Noa/ })).toBeDisabled();
+    await userEvent.click(screen.getByRole('button', { name: /Tom/ }));
+    expect(screen.getByText(/Byla išspręsta! Įkalčių: 2, klaidingų kaltinimų: 1/)).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Kita byla' }));
+    expect(screen.getByText('Kas paslėpė mokytojos raktą?')).toBeInTheDocument();
+  });
+
+  it('every exercise of every theme renders', () => {
+    render(<App random={inOrder} />);
+    for (const t of THEMES) {
+      for (const e of t.exercises) {
+        go(`#/${t.id}/${e.id}`);
+        expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(t.title);
+      }
+    }
   });
 });

@@ -19,7 +19,7 @@ The calculators and other apps are rendered with JavaScript, so fetching their p
 
 - [Sporto laikmatis](https://bitai.ffff.lt/laikmatis/): Interval training timer with voice cues: work and rest time, number of intervals and countdown.
 - [Žiurkėno priežiūros kalendorius](https://bitai.ffff.lt/zurkeno-kalendorius/): Printable hamster-care calendar for kids. Enter the hamster's name, year and month and download a PDF.
-- [Hebrajų kalbos pamokos](https://bitai.ffff.lt/hebraju-pamokos/): Hebrew for beginners, explained in Lithuanian: the alphabet, handwriting, numbers and first lesson themes, with flashcards, quizzes, dictation and pronunciation.
+- [Hebrajų kalbos pamokos](https://bitai.ffff.lt/hebraju-pamokos/): Hebrew for beginners, explained in Lithuanian: the alphabet, handwriting, numbers and first lesson themes, with flashcards, quizzes, sentence building, a memory game, detective puzzles, dictation and pronunciation.
 
 ## Games
 

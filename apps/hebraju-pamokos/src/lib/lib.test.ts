@@ -1,13 +1,16 @@
 import { describe, expect, it } from 'vitest';
 import { CARDS, cardsFor } from '../themes/abecele-cards';
 import { grade, isLearned, pickNext, weightOf } from './practice';
-import { sample, shuffle, stripNikud } from './hebrew';
+import { sample, shuffle, speakable, stripNikud } from './hebrew';
 import { findHebrewVoice, speechState } from './speech';
 import { readStored } from './storage';
 import { fromPrefix } from '../themes/is-kur';
 import { THEMES } from '../themes';
 import { diffWords } from '../components/Conversation';
 import { makeTask } from '../components/Dictation';
+import { isCorrect, tokens } from '../components/Build';
+import { remaining } from '../components/Detective';
+import { overlaps, SCENES } from '../components/SceneGame';
 import { digitsWords, numberWords } from './numbers';
 
 function byId(id: string) {
@@ -197,5 +200,72 @@ describe('storage', () => {
     expect(readStored('weights.abecele', {}, 'weights')).toEqual({ 'r-alef': 0.25 });
     localStorage.setItem('hebraju-pamokos.weights.abecele', JSON.stringify({ 'r-bet': 2 }));
     expect(readStored('weights.abecele', {}, 'weights')).toEqual({ 'r-bet': 2 });
+  });
+});
+
+describe('games', () => {
+  const exercises = THEMES.flatMap((t) => t.exercises.map((e) => ({ t, e })));
+
+  it('builds sentences without punctuation and accepts other word orders', () => {
+    const item = { id: 'x', he: 'סְלִיחָה, מִי זֶה?', tr: '', lt: '', alt: ['מִי זֶה, סְלִיחָה?'] };
+    expect(tokens(item.he)).toEqual(['סְלִיחָה', 'מִי', 'זֶה']);
+    expect(isCorrect(item, ['מִי', 'זֶה', 'סְלִיחָה'])).toBe(true);
+    expect(isCorrect(item, ['זֶה', 'מִי', 'סְלִיחָה'])).toBe(false);
+  });
+
+  it('other word orders use exactly the words of the sentence', () => {
+    for (const { e } of exercises) {
+      if (e.kind !== 'build') continue;
+      for (const item of e.items) {
+        for (const alt of item.alt ?? []) expect(tokens(alt).sort()).toEqual(tokens(item.he).sort());
+        for (const extra of item.extra ?? []) expect(tokens(item.he)).not.toContain(extra);
+      }
+    }
+  });
+
+  it('every detective case narrows down to its culprit with the last clue', () => {
+    for (const { e } of exercises) {
+      if (e.kind !== 'detective') continue;
+      for (const c of e.cases) {
+        for (let n = 1; n <= c.clues.length; n++) {
+          expect(remaining(c, n).length).toBeLessThan(remaining(c, n - 1).length);
+        }
+        expect(remaining(c, c.clues.length)).toEqual([c.culprit]);
+        expect(remaining(c, c.clues.length - 1).length).toBeGreaterThan(1);
+      }
+    }
+  });
+
+  it('memory has enough pictures, all different', () => {
+    for (const { t, e } of exercises) {
+      if (e.kind !== 'memory') continue;
+      const pictures = t.words.flatMap((w) => w.emoji ?? []);
+      expect(pictures.length).toBeGreaterThanOrEqual(6);
+      expect(new Set(pictures).size).toBe(pictures.length);
+    }
+  });
+
+  it('fill options are all different', () => {
+    for (const { e } of exercises) {
+      if (e.kind === 'fill') for (const item of e.items) expect(new Set(item.options).size).toBe(item.options.length);
+    }
+  });
+
+  it('does not offer "beside" next to "between" for the same thing', () => {
+    const s = (id: string) => SCENES.find((x) => x.id === id)!;
+    expect(overlaps(s('between-table-chair'), s('beside-chair'))).toBe(true);
+    expect(overlaps(s('beside-table'), s('between-table-chair'))).toBe(true);
+    expect(overlaps(s('beside-car'), s('between-table-chair'))).toBe(false);
+    expect(overlaps(s('on-table'), s('between-table-chair'))).toBe(false);
+  });
+
+  it('does not read pictures aloud', () => {
+    expect(speakable('מָה זֶה? 🖊️')).toBe('מָה זֶה?');
+    expect(speakable('5 ◌ָה')).toBe('5 ָה');
+  });
+
+  it('cat scenes have unique ids and sentences', () => {
+    expect(new Set(SCENES.map((s) => s.id)).size).toBe(SCENES.length);
+    expect(new Set(SCENES.map((s) => s.he)).size).toBe(SCENES.length);
   });
 });

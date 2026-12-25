@@ -9,6 +9,8 @@ export interface Word {
   /** Lithuanian meaning. */
   lt: string;
   note?: string;
+  /** A picture of the thing, for the memory game. */
+  emoji?: string;
   /** Position on the map of Israel, for city exercises. */
   geo?: { lon: number; lat: number };
 }
@@ -60,6 +62,37 @@ export interface Dialog {
   lines: (Line & { who: string })[];
 }
 
+/** A sentence to put together from its words. */
+export interface BuildItem extends Line {
+  id: string;
+  /** Other correct word orders. */
+  alt?: string[];
+  /** Words that do not belong to the sentence. */
+  extra?: string[];
+}
+
+export interface Suspect {
+  id: string;
+  emoji: string;
+  name: Line;
+  /** What the "file" says, in Hebrew. */
+  facts: string[];
+}
+
+/** A detective case: every clue narrows down the suspects until one is left. */
+export interface Case {
+  id: string;
+  /** The question to solve, in Lithuanian. */
+  title: string;
+  story: string;
+  suspects: Suspect[];
+  /** `fits` – ids of the suspects this clue (on its own) allows. */
+  clues: (Line & { fits: string[] })[];
+  culprit: string;
+  /** What is shown once the case is solved. */
+  ending: string;
+}
+
 export type Exercise =
   | { id: string; kind: 'cards'; label: string }
   | { id: string; kind: 'quiz'; label: string }
@@ -71,7 +104,11 @@ export type Exercise =
   | { id: string; kind: 'writing'; label: string }
   | { id: string; kind: 'conversation'; label: string; items: ConvoItem[] }
   | { id: string; kind: 'dialog'; label: string; dialog: Dialog }
-  | { id: string; kind: 'dictation'; label: string };
+  | { id: string; kind: 'dictation'; label: string }
+  | { id: string; kind: 'build'; label: string; items: BuildItem[] }
+  | { id: string; kind: 'memory'; label: string }
+  | { id: string; kind: 'scene'; label: string }
+  | { id: string; kind: 'detective'; label: string; cases: Case[] };
 
 export interface Theme {
   id: string;
@@ -92,4 +129,9 @@ export function fill(prefix: string, items: Omit<FillItem, 'id'>[]): FillItem[] 
 /** Builds a line from Hebrew, transcription and translation. */
 export function line(he: string, tr: string, lt: string): Line {
   return { he, tr, lt };
+}
+
+/** Builds sentence-building items, generating ids from the position. */
+export function build(prefix: string, items: Omit<BuildItem, 'id'>[]): BuildItem[] {
+  return items.map((it, i) => ({ id: `${prefix}-${i + 1}`, ...it }));
 }

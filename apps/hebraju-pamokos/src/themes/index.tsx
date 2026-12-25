@@ -12,6 +12,15 @@ import { pokalbis } from './pokalbis';
 import { sakiniai } from './sakiniai';
 import { skaiciai } from './skaiciai';
 import { vardas } from './vardas';
+import { amzius } from './amzius';
+import { budvardziai } from './budvardziai';
+import { daiktai } from './daiktai';
+import { daugiskaita } from './daugiskaita';
+import { detektyvas } from './detektyvas';
+import { gatveje } from './gatveje';
+import { kalbos } from './kalbos';
+import { kate } from './kate';
+import { profesijos } from './profesijos';
 import type { Theme } from './types';
 
 function AlphabetTheory() {
@@ -63,6 +72,15 @@ export const THEMES: Theme[] = [
   pokalbis,
   dialogai,
   skaiciai,
+  daugiskaita,
+  gatveje,
+  amzius,
+  daiktai,
+  budvardziai,
+  kalbos,
+  profesijos,
+  kate,
+  detektyvas,
 ];
 
 export function findTheme(id: string): Theme | undefined {

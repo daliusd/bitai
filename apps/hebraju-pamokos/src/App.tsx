@@ -36,7 +36,7 @@ function Home() {
         <h1>{HOME_TITLE}</h1>
         <p className="lede">
           Pagalba pradedantiesiems: abėcėlė ir pirmųjų pamokų temos. Kiekvienoje temoje – trumpas paaiškinimas lietuviškai
-          ir užduotys: kortelės, poros, testai, sakinių pildymas. Žodžius galima paklausyti.
+          ir užduotys: kortelės, poros, testai, sakinių dėliojimas, atminties žaidimai ir net detektyvai. Žodžius galima paklausyti.
         </p>
       </header>
       <main>

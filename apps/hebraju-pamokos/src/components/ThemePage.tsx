@@ -1,15 +1,19 @@
 import { useEffect } from 'react';
 import type { Exercise, Theme } from '../themes/types';
 import { Alphabet } from './Alphabet';
+import { Build } from './Build';
 import { Conversation } from './Conversation';
+import { Detective } from './Detective';
 import { DialogView } from './DialogView';
 import { Dictation } from './Dictation';
 import { Fill } from './Fill';
 import { Flashcards } from './Flashcards';
 import { MapQuiz } from './MapQuiz';
 import { Match } from './Match';
+import { Memory } from './Memory';
 import { Order } from './Order';
 import { Quiz } from './Quiz';
+import { SceneGame } from './SceneGame';
 import { SettingsPanel } from './SettingsPanel';
 import { Writing } from './Writing';
 
@@ -37,6 +41,14 @@ function ExerciseView({ theme, exercise }: { theme: Theme; exercise: Exercise })
       return <DialogView id={`${theme.id}-${exercise.id}`} dialog={exercise.dialog} />;
     case 'dictation':
       return <Dictation />;
+    case 'build':
+      return <Build items={exercise.items} />;
+    case 'memory':
+      return <Memory words={theme.words} />;
+    case 'scene':
+      return <SceneGame />;
+    case 'detective':
+      return <Detective cases={exercise.cases} />;
   }
 }
 

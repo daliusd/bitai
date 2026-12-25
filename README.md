@@ -19,6 +19,7 @@ Live at **https://bitai.ffff.lt** (the site itself is in Lithuanian).
 | `apps/zurkeno-kalendorius/` | Printable hamster-care calendar for kids: enter the hamster's name, year and month and download an A4 PDF built in the browser (React + TypeScript + Vite + pdf-lib) |
 | `apps/antra-pakopa/` | Second pension pillar calculator: by age and today's date, why moving the money to the third pillar or an ETF may be worth it during the 2026–2027 exit window, and what each option costs (React + TypeScript + Vite) |
 | `apps/hebraju-pamokos/` | Hebrew for beginners, following the first ulpan lessons: the alphabet flashcards plus themes (pronouns, question words, “where?” and “from where?”, days of the week, cities of Israel, numbers, plurals, age, things, adjectives, languages, professions, “where is the cat?”, “where to?”, possession, family, the market), each with a Lithuanian explanation and exercises (flashcards, pairs, quizzes, fill-in sentences, a map, sentence building, memory, a family tree, a shopping list, detective cases) in book print, block or handwritten script, with or without nikud; words are read aloud by the browser's Hebrew voice (React + TypeScript + Vite) |
+| `apps/hebraju-dainos/` | Hebrew through 39 songs of a Spotify playlist: a Lithuanian summary, vocabulary with pronunciation, a language tip and a quiz for each, plus a reader that adds pronunciation and word translations to lyrics the visitor pastes in (kept in the browser; the copyrighted lyrics are not in the repo). Kept out of search engines with `noindex` (React + TypeScript + Vite) |
 | `up/` | Health check endpoint used by Kamal |
 | `robots.txt`, `sitemap.xml`, `llms.txt`, `404.html`, `images/og/` | Search engine files, a site overview for LLMs ([llms.txt](https://llmstxt.org)), the not-found page and 1200×630 link previews |
 
@@ -28,14 +29,14 @@ Requires Node.js 22+.
 
 ```sh
 make run     # serve the repo at http://localhost:9876
-make build   # build the React apps into ./cholesterolis, ./kraujospudis, ./laikmatis, ./ryskumo-gylis, ./zurkeno-kalendorius, ./antra-pakopa and ./hebraju-pamokos
+make build   # build the React apps into ./cholesterolis, ./kraujospudis, ./laikmatis, ./ryskumo-gylis, ./zurkeno-kalendorius, ./antra-pakopa, ./hebraju-pamokos and ./hebraju-dainos
 make test    # run the React apps' tests (Vitest)
 ```
 
 To work on an app with hot reload:
 
 ```sh
-cd apps/cholesterolis   # or apps/kraujospudis, apps/laikmatis, apps/ryskumo-gylis, apps/zurkeno-kalendorius, apps/antra-pakopa, apps/hebraju-pamokos
+cd apps/cholesterolis   # or apps/kraujospudis, apps/laikmatis, apps/ryskumo-gylis, apps/zurkeno-kalendorius, apps/antra-pakopa, apps/hebraju-pamokos, apps/hebraju-dainos
 npm install
 npm run dev
 ```

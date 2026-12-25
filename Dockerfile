@@ -47,6 +47,13 @@ RUN npm ci
 COPY apps/hebraju-pamokos/ ./
 RUN npx vitest run && npm run build
 
+FROM node:22-alpine AS hebraju-dainos
+WORKDIR /app
+COPY apps/hebraju-dainos/package.json apps/hebraju-dainos/package-lock.json ./
+RUN npm ci
+COPY apps/hebraju-dainos/ ./
+RUN npx vitest run && npm run build
+
 FROM nginx:alpine-slim AS production
 COPY . /usr/share/nginx/html
 RUN rm -rf /usr/share/nginx/html/apps /usr/share/nginx/html/config
@@ -58,5 +65,6 @@ COPY --from=ryskumo-gylis /app/dist /usr/share/nginx/html/ryskumo-gylis
 COPY --from=zurkeno-kalendorius /app/dist /usr/share/nginx/html/zurkeno-kalendorius
 COPY --from=antra-pakopa /app/dist /usr/share/nginx/html/antra-pakopa
 COPY --from=hebraju-pamokos /app/dist /usr/share/nginx/html/hebraju-pamokos
+COPY --from=hebraju-dainos /app/dist /usr/share/nginx/html/hebraju-dainos
 EXPOSE 80
 CMD ["nginx", "-g", "daemon off;"]

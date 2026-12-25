@@ -108,6 +108,8 @@ export type Exercise =
   | { id: string; kind: 'build'; label: string; items: BuildItem[] }
   | { id: string; kind: 'memory'; label: string }
   | { id: string; kind: 'scene'; label: string }
+  | { id: string; kind: 'family'; label: string }
+  | { id: string; kind: 'market'; label: string }
   | { id: string; kind: 'detective'; label: string; cases: Case[] };
 
 export interface Theme {

@@ -111,7 +111,7 @@ export const amzius: Theme = {
         { text: `מַאיָה וְרוּת ___ ${n(17)}.`, options: BEN, answer: 'בְּנוֹת', lt: 'Majai ir Rut po 17 metų.' },
         { prompt: '___ כַּמָּה אַתְּ?', text: 'אֲנִי לֹא אוֹמֶרֶת!', options: BEN, answer: 'בַּת', lt: '– Kiek tau metų? – Nesakysiu!' },
         { prompt: '___ כַּמָּה הַיְּלָדִים?', text: `הֵם בְּנֵי ${n(6)}.`, options: BEN, answer: 'בְּנֵי', lt: '– Kiek metų vaikams? – Jiems po šešerius.' },
-        { text: `יוֹסִי כְּבָר ___ ${n(40)}, אֲבָל הוּא גָּר עִם אִמָּא.`, options: BEN, answer: 'בֶּן', lt: 'Josiui jau 40, bet jis gyvena su mama.' },
+        { text: `יוֹסִי כְּבָר ___ ${n(40)}, אֲבָל הוּא גָּר עִם אִימָּא.`, options: BEN, answer: 'בֶּן', lt: 'Josiui jau 40, bet jis gyvena su mama.' },
         { text: `תֵּל־אָבִיב הִיא עִיר חֲדָשָׁה. הִיא לֹא ___ אֶלֶף!`, options: BEN, answer: 'בַּת', lt: 'Tel Avivas – naujas miestas. Jam ne tūkstantis metų!' },
       ]),
     },

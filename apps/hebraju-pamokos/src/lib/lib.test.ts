@@ -10,6 +10,7 @@ import { diffWords } from '../components/Conversation';
 import { makeTask } from '../components/Dictation';
 import { isCorrect, tokens } from '../components/Build';
 import { remaining } from '../components/Detective';
+import { KIN_QUESTIONS, kinship } from '../components/FamilyTree';
 import { overlaps, SCENES } from '../components/SceneGame';
 import { digitsWords, numberWords } from './numbers';
 
@@ -267,5 +268,23 @@ describe('games', () => {
   it('cat scenes have unique ids and sentences', () => {
     expect(new Set(SCENES.map((s) => s.id)).size).toBe(SCENES.length);
     expect(new Set(SCENES.map((s) => s.he)).size).toBe(SCENES.length);
+  });
+});
+
+describe('family tree', () => {
+  it('names relations, by blood and by marriage', () => {
+    expect(kinship('josef', 'dan')).toBe('parent');
+    expect(kinship('noa', 'tom')).toBe('sibling');
+    expect(kinship('rut', 'noa')).toBe('uncle');
+    expect(kinship('avi', 'tom')).toBe('uncle');
+    expect(kinship('tom', 'rivka')).toBe('grandchild');
+    expect(kinship('maja', 'rivka')).toBeNull();
+    expect(kinship('avi', 'dan')).toBeNull();
+  });
+
+  it('every question has one right person', () => {
+    const asked = KIN_QUESTIONS.map((q) => `${q.of}:${q.word[0]}`);
+    expect(new Set(asked).size).toBe(asked.length);
+    expect(asked.length).toBeGreaterThanOrEqual(10);
   });
 });

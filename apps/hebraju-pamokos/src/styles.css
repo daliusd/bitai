@@ -1949,3 +1949,103 @@ mark.diff {
   border-color: var(--hit);
   background: color-mix(in srgb, var(--hit) 16%, var(--paper));
 }
+
+/* Family tree */
+.family-asker {
+  color: var(--muted);
+}
+
+.family-tree {
+  display: grid;
+  gap: 1.4rem;
+}
+
+.family-row {
+  display: flex;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+.family-person {
+  position: relative;
+  font: inherit;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex: 0 1 7rem;
+  min-width: 0;
+  padding: 0.4rem 0.2rem;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--paper);
+  color: var(--ink);
+  cursor: pointer;
+}
+
+/* A line up to the parents. */
+.family-person.has-parents::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: 100%;
+  height: 1.4rem;
+  border-left: 2px solid var(--line);
+}
+
+.family-person:hover {
+  border-color: var(--accent);
+}
+
+.family-person .he {
+  font-size: 1.3rem;
+}
+
+.family-person.is-asker {
+  background: var(--accent-soft);
+}
+
+.family-person.is-right {
+  border-color: var(--hit);
+  background: color-mix(in srgb, var(--hit) 16%, var(--paper));
+}
+
+.family-person.is-wrong {
+  border-color: var(--miss);
+  background: color-mix(in srgb, var(--miss) 14%, var(--paper));
+}
+
+/* Market */
+.market-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.3rem;
+}
+
+.market-list li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+.market-list .he {
+  font-size: 1.7rem;
+}
+
+.market-list .is-missing {
+  color: var(--miss);
+}
+
+.memory-card.is-taken {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  box-shadow: 0 0 0 2px var(--accent);
+}
+
+.market .btn-next:disabled {
+  opacity: 0.5;
+  cursor: default;
+}

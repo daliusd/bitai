@@ -64,13 +64,33 @@ const CASES: Case[] = [
     culprit: 'leo',
     ending: 'Leo įrodymus nusilaižė nuo ūsų. Byla baigta, pieno nebėra.',
   },
+  {
+    id: 'agurkai',
+    title: 'Kas nupirko keturiasdešimt agurkų?',
+    story: 'Šaldytuve netelpa niekas kitas. Visa šeima šiandien buvo turguje, bet niekas neprisipažįsta.',
+    suspects: [
+      { id: 'josef', emoji: '👴', name: line('יוֹסֵף', 'Josef', 'Josefas'), facts: ['סַבָּא', 'הוֹלֵךְ בַּבֹּקֶר', 'בָּרֶגֶל'] },
+      { id: 'rivka', emoji: '👵', name: line('רִבְקָה', 'Rivka', 'Rivka'), facts: ['סָבְתָא', 'נוֹסַעַת בַּבֹּקֶר', 'בָּאוֹטוֹבּוּס'] },
+      { id: 'dan', emoji: '👨', name: line('דָּן', 'Dan', 'Danas'), facts: ['אַבָּא', 'נוֹסֵעַ בָּעֶרֶב', 'בַּמְּכוֹנִית'] },
+      { id: 'maja', emoji: '👩‍🦰', name: line('מַאיָה', 'Maja', 'Maja'), facts: ['אִימָּא', 'הוֹלֶכֶת בָּעֶרֶב', 'בָּרֶגֶל'] },
+      { id: 'tom', emoji: '👦', name: line('תּוֹם', 'Tom', 'Tomas'), facts: ['בֵּן', 'נוֹסֵעַ בָּעֶרֶב', 'בָּאוֹטוֹבּוּס'] },
+      { id: 'noa', emoji: '👧', name: line('נוֹעָה', 'Noa', 'Noa'), facts: ['בַּת', 'הוֹלֶכֶת בַּבֹּקֶר', 'בָּרֶגֶל'] },
+    ],
+    clues: [
+      { ...line('בָּעֶרֶב אֵין מְלָפְפוֹנִים בַּשּׁוּק.', 'ba-erev ein melafefonim ba-šuk', 'Vakare turguje agurkų nebūna. (Vadinasi, pirko ryte.)'), fits: ['josef', 'rivka', 'noa'] },
+      { ...line('הִיא תָּמִיד קוֹנָה יְרָקוֹת.', 'hi tamid kona jerakot', 'Ji visada perka daržoves. (Ji – moteris!)'), fits: ['rivka', 'maja', 'noa'] },
+      { ...line('הִיא אַף פַּעַם לֹא נוֹסַעַת בָּאוֹטוֹבּוּס.', 'hi af paam lo nosaat ba-otobus', 'Ji niekada nevažiuoja autobusu.'), fits: ['josef', 'dan', 'maja', 'noa'] },
+    ],
+    culprit: 'noa',
+    ending: 'Noa supainiojo skaičius: norėjo keturių (אַרְבַּע), o paprašė keturiasdešimties (אַרְבָּעִים). Visą savaitę – agurkų salotos!',
+  },
 ];
 
 function Theory() {
   return (
     <>
       <p>
-        Pabaigoje – trys bylos, kuriose prireiks visko, ko išmokote: amžiaus, miestų, profesijų, kalbų ir „kur?“. Skaitykite
+        Pabaigoje – keturios bylos, kuriose prireiks visko, ko išmokote: amžiaus, miestų, profesijų, kalbų, šeimos ir „kur?“. Skaitykite
         įtariamųjų korteles, atverskite įkalčius po vieną ir raskite kaltininką su kuo mažiau įkalčių.
       </p>
       <p>
@@ -85,7 +105,7 @@ export const detektyvas: Theme = {
   id: 'detektyvas',
   title: 'Detektyvas: kas kaltas?',
   he: 'מִי זֶה?',
-  summary: 'Trys linksmos bylos: falafelis, raktas ir išgertas pienas. Skaitykite įkalčius hebrajiškai ir raskite kaltininką.',
+  summary: 'Keturios linksmos bylos: falafelis, raktas, išgertas pienas ir agurkų kalnas. Skaitykite įkalčius hebrajiškai ir raskite kaltininką.',
   Theory,
   words: [],
   exercises: [{ id: 'bylos', kind: 'detective', label: 'Bylos', cases: CASES }],

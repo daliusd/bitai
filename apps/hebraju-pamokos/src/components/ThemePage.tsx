@@ -6,9 +6,11 @@ import { Conversation } from './Conversation';
 import { Detective } from './Detective';
 import { DialogView } from './DialogView';
 import { Dictation } from './Dictation';
+import { FamilyTree } from './FamilyTree';
 import { Fill } from './Fill';
 import { Flashcards } from './Flashcards';
 import { MapQuiz } from './MapQuiz';
+import { Market } from './Market';
 import { Match } from './Match';
 import { Memory } from './Memory';
 import { Order } from './Order';
@@ -47,6 +49,10 @@ function ExerciseView({ theme, exercise }: { theme: Theme; exercise: Exercise })
       return <Memory words={theme.words} />;
     case 'scene':
       return <SceneGame />;
+    case 'family':
+      return <FamilyTree />;
+    case 'market':
+      return <Market words={theme.words} />;
     case 'detective':
       return <Detective cases={exercise.cases} />;
   }

@@ -21,6 +21,10 @@ import { gatveje } from './gatveje';
 import { kalbos } from './kalbos';
 import { kate } from './kate';
 import { profesijos } from './profesijos';
+import { kurEini } from './kur-eini';
+import { mano } from './mano';
+import { seima } from './seima';
+import { turgus } from './turgus';
 import type { Theme } from './types';
 
 function AlphabetTheory() {
@@ -80,6 +84,10 @@ export const THEMES: Theme[] = [
   kalbos,
   profesijos,
   kate,
+  kurEini,
+  mano,
+  seima,
+  turgus,
   detektyvas,
 ];
 

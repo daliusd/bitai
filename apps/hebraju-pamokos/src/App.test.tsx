@@ -331,6 +331,35 @@ describe('games', () => {
     expect(screen.getByText('Kas paslėpė mokytojos raktą?')).toBeInTheDocument();
   });
 
+  it('family tree: finds the relative', async () => {
+    go('#/seima/medis');
+    render(<App random={inOrder} />);
+    // First question: Rivka is Josef's wife.
+    expect(screen.getByText('מִי הָאִישָּׁה שֶׁל יוֹסֵף?')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Maja' }));
+    expect(screen.getByText(/kitas giminaitis/)).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Rivka' }));
+    expect(screen.getByText(/Josefo žmona: Rivka/)).toBeInTheDocument();
+  });
+
+  it('market: a full basket makes the list longer, a wrong one does not', async () => {
+    go('#/turgus/pirkiniai');
+    render(<App random={inOrder} />);
+    const shop = async (...items: string[]) => {
+      await userEvent.click(screen.getByRole('button', { name: 'Einu į turgų!' }));
+      for (const i of items) await userEvent.click(screen.getByRole('button', { name: i }));
+      await userEvent.click(screen.getByRole('button', { name: 'Mokėti' }));
+    };
+    await shop('duona', 'sūris');
+    expect(screen.getByText('Močiutė nepatenkinta…')).toBeInTheDocument();
+    expect(screen.getByText(/Šito neprašė:.*sūris/)).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Bandyti kitą sąrašą' }));
+    await shop('duona', 'pienas');
+    expect(screen.getByText('Viskas nupirkta!')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Ilgesnis sąrašas' }));
+    expect(screen.getByText('Sąraše: 3 · Rekordas: 2')).toBeInTheDocument();
+  });
+
   it('every exercise of every theme renders', () => {
     render(<App random={inOrder} />);
     for (const t of THEMES) {
